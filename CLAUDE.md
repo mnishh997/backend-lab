@@ -36,7 +36,10 @@ Code currently lives in `p1-http-server/src/httpserver/__init__.py` (to be moved
 - HTTP request shape: request line (method, path, version), headers, blank line. Lines end with `\r\n`.
 - Sending a valid response: status line, `Content-Type`, `Content-Length`, `Connection: close`, blank line, body. The browser showed "Hello from my server!", and I checked it with `curl -v`.
 
-**Step 10 (code written 2026-12-28; I can explain the accept loop vs the buffer loop; slow `nc -c` test result not confirmed yet):** TCP can deliver a request in pieces, so read into a `buffer` in a loop until `\r\n\r\n` appears, then reply. Test by typing a request slowly with `nc -c`. Ask me whether I finished it before moving on.
+**Resume here (stopped 2026-12-28):**
+- Done: Step 10 buffer loop; split the request line into method/path/version; 400 for a bad request line; `send_400(conn)` function (Claude added it at my request, as I'm new to Python syntax).
+- Next: parse headers into a dict (code was given, not added yet). Then answer: why `split(":", 1)`? What does a header line with no colon do, and write the fix myself.
+- Revise: what `continue` skips, bytes `b""` vs str, why `recv(1024)`, define functions before calling them.
 
 **Coming next (rough order):** parse the request into method/path/headers → Content-Length bodies → router (404/405) → static files + block path traversal → errors (400/413/505) → threads and a thread pool → keep-alive + timeouts → `selectors` event loop → tests and k6 load tests.
 
