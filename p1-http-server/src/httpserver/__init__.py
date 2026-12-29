@@ -39,6 +39,29 @@ while True:                       # outer loop: pick up the next caller
         if not path.startswith("/") or not version.startswith("HTTP/"):
             send_400(conn)
             continue
+        headers = {}
+        bad = False
+        for line in lines[1:]:
+            if line == "":
+                break
+            nameValuePar = line.split(":", 1)
+            if len(nameValuePar) != 2:
+                bad = True
+                break
+            name, value = line.split(":", 1)
+            headers[name.lower()] = value.strip()
+        if bad :
+            send_400(conn)
+            continue
+        length = int(headers.get("content-length", 0))
+        request_body = buffer.split(b"\r\n\r\n", 1)[1]
+        while len(request_body) < length:
+            data = conn.recv(1024)
+            if data == b"":
+                break
+            request_body += data
+        print("BODY:", request_body)
+        print(headers)
         print("METHOD:", method, "PATH:", path, "VERSION:", version)
         response = (
             "HTTP/1.1 200 OK\r\n"

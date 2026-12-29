@@ -38,7 +38,9 @@ Code currently lives in `p1-http-server/src/httpserver/__init__.py` (to be moved
 
 **Resume here (stopped 2026-12-28):**
 - Done: Step 10 buffer loop; split the request line into method/path/version; 400 for a bad request line; `send_400(conn)` function (Claude added it at my request, as I'm new to Python syntax).
-- Next: parse headers into a dict (code was given, not added yet). Then answer: why `split(":", 1)`? What does a header line with no colon do, and write the fix myself.
+- Done 2026-12-29: headers parsed into a dict; I wrote the `bad` flag fix for header lines with no colon (tested, works).
+- Done 2026-12-29: read the body using Content-Length (tested with `curl -d`; my own test showed `b''`, recheck it).
+- Next: confirm the body test, then finish M3 (Request object, query parameters).
 - Revise: what `continue` skips, bytes `b""` vs str, why `recv(1024)`, define functions before calling them.
 
 **Coming next (rough order):** parse the request into method/path/headers → Content-Length bodies → router (404/405) → static files + block path traversal → errors (400/413/505) → threads and a thread pool → keep-alive + timeouts → `selectors` event loop → tests and k6 load tests.
@@ -60,5 +62,5 @@ Code currently lives in `p1-http-server/src/httpserver/__init__.py` (to be moved
 2. Revise earlier topics with a few questions (one small chunk), then continue with the next step.
 3. Only tick something as understood after I answer questions on it.
 
-**Last synced commit:** `fdfad9b` (p1: read request until end of headers)
+**Last synced commit:** `53727b8` (p1: parse request line, reject bad requests with 400)
 
