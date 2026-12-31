@@ -1,5 +1,15 @@
 import socket
 
+from dataclasses import dataclass
+
+@dataclass
+class Request:
+    method: str
+    path: str
+    query: dict
+    headers: dict
+    body: bytes
+
 server = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
 server.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 1)
 server.bind(("127.0.0.1", 8080))
@@ -39,6 +49,8 @@ while True:                       # outer loop: pick up the next caller
         if not path.startswith("/") or not version.startswith("HTTP/"):
             send_400(conn)
             continue
+                   
+        
         headers = {}
         bad = False
         for line in lines[1:]:
@@ -53,6 +65,20 @@ while True:                       # outer loop: pick up the next caller
         if bad :
             send_400(conn)
             continue
+
+        queryStrings = {}
+        path, _, query_string = path.partition("?")
+        print("PATH:", path, "QUERY:", query_string)
+        query_string_pairs = query_string.split("&")
+
+        for query_string_pair in query_string_pairs:
+            if query_string_pair == "":
+                continue
+            key, _, value = query_string_pair.partition("=")
+            queryStrings[key] = value
+
+        print(queryStrings)
+
         length = int(headers.get("content-length", 0))
         request_body = buffer.split(b"\r\n\r\n", 1)[1]
         while len(request_body) < length:
@@ -60,6 +86,8 @@ while True:                       # outer loop: pick up the next caller
             if data == b"":
                 break
             request_body += data
+        request = Request(method, path, queryStrings, headers, request_body)
+        print(request)
         print("BODY:", request_body)
         print(headers)
         print("METHOD:", method, "PATH:", path, "VERSION:", version)

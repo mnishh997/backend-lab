@@ -40,7 +40,7 @@ Code currently lives in `p1-http-server/src/httpserver/__init__.py` (to be moved
 - Done: Step 10 buffer loop; split the request line into method/path/version; 400 for a bad request line; `send_400(conn)` function (Claude added it at my request, as I'm new to Python syntax).
 - Done 2026-12-29: headers parsed into a dict; I wrote the `bad` flag fix for header lines with no colon (tested, works).
 - Done 2026-12-29: read the body using Content-Length (tested with `curl -d`; my own test showed `b''`, recheck it).
-- Next: confirm the body test, then finish M3 (Request object, query parameters).
+- Done 2026-12-31: query parameters, `Request` dataclass (tested). Next: M4 router.
 - Revise: what `continue` skips, bytes `b""` vs str, why `recv(1024)`, define functions before calling them.
 
 **Coming next (rough order):** parse the request into method/path/headers → Content-Length bodies → router (404/405) → static files + block path traversal → errors (400/413/505) → threads and a thread pool → keep-alive + timeouts → `selectors` event loop → tests and k6 load tests.
@@ -48,8 +48,8 @@ Code currently lives in `p1-http-server/src/httpserver/__init__.py` (to be moved
 ## Roadmap milestones for P1 (topic checklist)
 - [x] M1 open a socket, receive bytes, test with `nc`
 - [x] M2 see real HTTP from browser and `curl -v`
-- [ ] M3 parser: buffer until `\r\n\r\n`, Content-Length body, Request object ← here
-- [ ] M4 router (404/405)
+- [x] M3 parser: buffer until `\r\n\r\n`, Content-Length body, query parameters, Request dataclass
+- [ ] M4 router (404/405) ← here
 - [ ] M5 static files + path traversal (403)
 - [ ] M6 POST /echo, 400/413/505
 - [ ] M7 threads + thread pool + k6
@@ -62,5 +62,5 @@ Code currently lives in `p1-http-server/src/httpserver/__init__.py` (to be moved
 2. Revise earlier topics with a few questions (one small chunk), then continue with the next step.
 3. Only tick something as understood after I answer questions on it.
 
-**Last synced commit:** `53727b8` (p1: parse request line, reject bad requests with 400)
+**Last synced commit:** `b9b3f19` (p1: parse headers and read body using Content-Length)
 
